@@ -31,7 +31,7 @@ You can also help without access. Anyone can open an issue on this repository wi
 
 | Contribution | Where to start | What to send |
 |---|---|---|
-| **Check a citation** | The brief's [reference lineage](paper/research-brief.md#reference-lineage). Start with "AI treated as a shock". | For each reference: a link to the primary source, whether the authors, year, title and venue are right, and whether the source says what the brief says it does, with the page or table. Report the ones you could not find. |
+| **Check a citation** | The brief's [reference lineage](paper/research-brief.md#reference-lineage). Start with "AI treated as a shock". | A first pass is recorded in the [citation check](paper/citation-check.md). Take an item from its "Not checked" list, or read one cited paper in full and say whether the brief describes it fairly, with the page or table. |
 | **Test the gap claim** | [The gap](paper/research-brief.md#the-gap) | Search for any paper that estimates firm-level financial-statement responses to an AI shock. Send what you searched, when, and each close paper with a note on how it differs. A paper that closes the gap is the most useful thing you can find. |
 | **Challenge the design** | [Part 4](paper/research-brief.md#part-4-what-ai-does-differently) and [Part 5](paper/research-brief.md#part-5-a-concrete-specification) | Name one identification problem, one missing control, or one test in Part 6 that would not show what it claims. Propose a fix or say why there is none. |
 | **Build an AI shock series** | [Part 4, section 1](paper/research-brief.md#1-there-is-no-discrete-announcement) | One series (market, text or price), the code that builds it, its sources and their terms of use, and a plot. Say what it does before late 2022. |

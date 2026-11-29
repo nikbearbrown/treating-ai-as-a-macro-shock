@@ -5,9 +5,9 @@
 Yes. Macroeconomists have spent forty years building methods to measure how economy-wide shocks reach individual companies, and those methods transfer to AI. Some researchers are already applying them:
 
 - One 2026 paper builds an "AI news shock" from stock-market data. It then traces the shock's effect on US investment and output with exactly the toolkit used for monetary policy (Pagliari 2026).
-- Another builds firm-level "AI betas," measuring how sensitive each stock is to AI news. It finds that AI shocks behave differently from the classic investment-technology shock in asset pricing.
+- Another builds firm-level "AI betas," measuring how sensitive each stock is to an AI factor built from realized token consumption (Borri, Liu & Tsyvinski 2026). It finds that AI shocks behave differently from the classic investment-technology shock in asset pricing.
 
-**What nobody has done yet** is the firm-level, financial-statement version of the same analysis. That would trace how an AI shock moves SG&A, revenue per employee, capex, and margins, using the same panel methods that established how interest rates move corporate investment. This is a real gap.
+**What we have not found** is the firm-level, financial-statement version of the same analysis. That would trace how an aggregate AI shock moves SG&A, revenue per employee, capex, and margins, using the same panel methods that established how interest rates move corporate investment. Firm-level studies of AI and fundamentals exist, but a November 2026 search found none with this design (see "The gap" in Part 3).
 
 Three caveats before borrowing the toolkit wholesale:
 
@@ -23,12 +23,12 @@ The table summarizes the consensus findings for each type of shock. The notes th
 
 | Shock | Accepted firm-level effect | Who is most affected | Key references |
 |---|---|---|---|
-| **Monetary tightening** | Investment, sales, and hiring fall, with lags of several quarters; tightening hits harder than easing helps | Firms with financial frictions: small, young, highly leveraged, distressed, floating-rate borrowers | Gertler & Gilchrist 1994; Kashyap, Stein & Wilcox 1993; Bernanke & Gertler 1995; Ottonello & Winberry 2020; Cloyne et al. 2023; Ippolito, Ozdagli & Perez-Orive 2018 |
-| **Business cycle / demand** | Sales and earnings move with GDP; operating leverage makes earnings swing more than sales | Makers of durable goods and capital goods; construction | Gomes, Kogan & Yogo 2009 |
+| **Monetary tightening** | Investment, sales, and hiring fall, with lags of several quarters; tightening hits harder than easing helps | Firms with financial frictions: small, young, highly leveraged, distressed, floating-rate borrowers | Gertler & Gilchrist 1994; Kashyap, Stein & Wilcox 1993; Bernanke & Gertler 1995; Ottonello & Winberry 2020; Cloyne et al. 2023; Ippolito, Ozdagli & Perez-Orive 2018; Perez-Orive & Timmer 2023 (the asymmetry) |
+| **Business cycle / demand** | Sales and earnings move with GDP; operating leverage makes earnings swing more than sales | Makers of durable goods and capital goods; construction | Gomes, Kogan & Yogo 2009 (durable goods only; the operating-leverage, capital-goods and construction claims still need a source) |
 | **Uncertainty** | Firms pause hiring and investment, because waiting keeps their options open | Firms with irreversible investment | Bloom 2009; Baker, Bloom & Davis 2016 |
 | **Energy price** | Costs and demand shift, and the effect depends on *why* oil prices moved | Energy-intensive industries | Hamilton 1983; Kilian 2009 |
 | **Trade competition** | Exposed firms cut employment and innovation | Manufacturers facing import competition | Autor, Dorn & Hanson 2013; Pierce & Schott 2016; Autor et al. 2020 |
-| **Tax incentives** | Investment responds strongly to depreciation incentives | Small and cash-constrained firms | Zwick & Mahon 2017; Romer & Romer 2010 |
+| **Tax incentives** | Investment responds strongly to depreciation incentives | Small and cash-constrained firms | Zwick & Mahon 2017 |
 | **Technology (general purpose)** | Diffusion is slow; firms must make complementary intangible investments first; measured productivity lags | Firms with strong management and organizational capacity | David 1990; Bresnahan & Trajtenberg 1995; Brynjolfsson & Hitt 2003; Bloom, Sadun & Van Reenen 2012; Brynjolfsson, Rock & Syverson 2021 |
 | **Automation** | Employment falls in exposed labor markets; adopting firms grow while their competitors shrink | Routine-task industries | Acemoglu & Restrepo 2020; Acemoglu, Lelarge & Restrepo 2020; Koch, Manuylov & Smolka 2021 |
 
@@ -38,15 +38,15 @@ The table summarizes the consensus findings for each type of shock. The notes th
 - Small or financially constrained firms (Gertler & Gilchrist 1994)
 - Firms with *low* default risk (Ottonello & Winberry 2020)
 - Young firms that pay no dividends (Cloyne et al. 2023)
-- Distressed firms (Federal Reserve note, 2023)
+- Distressed firms (Perez-Orive & Timmer 2023, a Federal Reserve note; the result is for tightening shocks)
 
-A recent CEPR paper estimates the full distribution of firm responses. It finds that most firms barely respond in most periods, and that observable firm characteristics explain little of the variation. That limits how cleanly you can strip macro effects out of firm data.
+A recent CEPR paper estimates the full distribution of firm investment responses (Drechsel, Lewis, Melcangi & Pilossoph 2026). It finds that most firms barely respond in most periods, and that observable firm characteristics explain little of the variation. That limits how cleanly you can strip macro effects out of firm data.
 
 **Technology shocks: the short-run effect on hours worked is contested.** Galí (1999) and Basu, Fernald & Kimball (2006) find that good technology shocks can *reduce* hours worked in the short run. Others dispute this.
 
 **News versus realization.** Stock prices move on technology news years before productivity changes (Beaudry & Portier 2006). This matters directly for AI: valuations moved in November 2022, but financial statements will lag.
 
-**Intangibles are mismeasured.** Investment in software, data, training, and process redesign is mostly expensed rather than capitalized. As a result it shows up as SG&A or R&D expense, not investment (Corrado, Hulten & Sichel 2009). Finance researchers correct for this by capitalizing a share of SG&A (Eisfeldt & Papanikolaou 2013; Peters & Taylor 2017).
+**Intangibles are mismeasured.** Investment in software, data, training, and process redesign is mostly expensed rather than capitalized. As a result it shows up as SG&A or R&D expense, not investment. Corrado, Hulten & Sichel (2009) show the national-accounts version: most intangible investment is left out of measured GDP. Finance researchers correct for this by capitalizing all of SG&A (Eisfeldt & Papanikolaou 2013) or 30% of SG&A together with all of R&D (Peters & Taylor 2017).
 
 ---
 
@@ -60,9 +60,9 @@ The workflow has two stages. First you identify the shock: an unanticipated chan
 |---|---|---|
 | **Narrative** | Read the historical record to isolate policy changes made for reasons unrelated to current conditions | Romer & Romer 2004 (monetary), 2010 (tax) |
 | **High-frequency** | Measure the market-price change in a narrow window, often 30 minutes, around an announcement | Kuttner 2001; Gürkaynak, Sack & Swanson 2005; Gertler & Karadi 2015; Nakamura & Steinsson 2018; Bauer & Swanson 2023 |
-| **Structural VAR** | Fit a system of macro variables, then impose theory-based restrictions to separate the shocks | Sims 1980; Christiano, Eichenbaum & Evans 1999 |
+| **Structural VAR** | Fit a system of macro variables, then impose theory-based restrictions to separate the shocks | Sims 1980 (the VAR itself); Christiano, Eichenbaum & Evans 1999 (the restrictions) |
 | ↳ sign restrictions | The shock must move certain variables in certain directions | Uhlig 2005 |
-| ↳ long-run restrictions | Only technology permanently affects productivity | Blanchard & Quah 1989; Galí 1999 |
+| ↳ long-run restrictions | Only supply shocks permanently affect output (Blanchard & Quah 1989); only technology permanently affects productivity (Galí 1999) | Blanchard & Quah 1989; Galí 1999 |
 | **External instruments** | Use a narrative or high-frequency series as an instrument inside a VAR | Stock & Watson 2018 |
 | **Text and measurement** | Build the shock from counts of books, patents, or news articles | Alexopoulos 2011; Kelly et al. 2021; Baker, Bloom & Davis 2016 |
 | **Relative prices** | Investment-specific technology shows up as a falling quality-adjusted price of equipment | Greenwood, Hercowitz & Krusell 1997 |
@@ -83,7 +83,7 @@ The time fixed effect absorbs the economy-wide effect. β_h measures how much *m
 - Goldsmith-Pinkham, Sorkin & Swift 2020: identification from initial shares
 - Borusyak, Hull & Jaravel 2022: identification from shocks
 - Adão, Kolesár & Morales 2019: inference
-- Callaway, Goodman-Bacon & Sant'Anna 2024: when exposure is continuous, you need a stronger parallel-trends assumption
+- Callaway, Goodman-Bacon & Sant'Anna 2024: when treatment is continuous, comparing effects across doses needs a stronger parallel-trends assumption
 
 **4. Asset pricing.** These methods measure macro sensitivity through stock prices:
 - Firm betas to macro factors (Chen, Roll & Ross 1986)
@@ -114,17 +114,23 @@ Every element of the monetary-policy design has an AI counterpart:
 ### Existing work that has already made the transfer
 
 - **High-frequency event study.** Eisfeldt, Schubert & Zhang (2023) measure returns in the two weeks after ChatGPT's release for firms with different workforce exposure. This is the AI analog of a high-frequency monetary study.
-- **AI betas.** The cross-sectional AI-exposure paper (arXiv 2606.30583) estimates each firm's sensitivity to AI news. It finds that firms with high AI exposure earn higher future returns. It also finds the AI shock is distinct from the investment-specific technology shock, and that returns react strongly around frontier model releases.
+- **AI betas.** Borri, Liu & Tsyvinski (2026, arXiv 2606.30583) estimate each firm's sensitivity to an AI factor built from realized token consumption, not from news. They find that firms with high AI exposure earn higher future returns. They also find the AI shock is distinct from the investment-specific technology shock, and that returns react strongly around frontier model releases.
 - **Structural VAR plus local projections.** Pagliari (2026) does the following:
   1. Builds a daily long–short AI equity factor.
   2. Identifies an AI news shock in a Bayesian VAR, using sign restrictions, magnitude restrictions, and narrative restrictions around AI events.
   3. Traces the shock's effect with monthly local projections.
 
-  In the US, orders for core capital goods start rising about eight months after a positive AI news shock and peak about 29 months later. Pagliari explicitly warns against reading good AI news as a conventional positive supply shock. Pagliari cites Gazzani & Natoli (2026) as the closest prior work, which appears to use a patent-based measure.
+  In the US, orders for core capital goods start rising about eight months after a positive AI news shock and peak at about month 29. Pagliari explicitly warns against reading good AI news as a conventional positive supply shock. Pagliari cites Gazzani & Natoli (2026) as the closest prior work, which uses a patent-based measure.
 
 ### The gap
 
-All three studies stop at stock returns or macro aggregates. The firm-level step has not been done: inserting an AI shock series into the panel local projection above, with financial-statement line items as outcomes.
+The shock-style studies (Borri, Liu & Tsyvinski; Pagliari; Gazzani & Natoli) stop at stock returns or macro aggregates. Firm-level work on AI and fundamentals exists, but with different designs:
+
+- **Eisfeldt, Schubert & Zhang.** Their January 2026 revision examines firms' labor demand and profitability after ChatGPT's release. It is a single-event comparison, not a shock series.
+- **David, de Souza & Schommer (2026).** They run firm-level local projections on Compustat employment, revenue, capital and productivity. The treatment is the firm's own AI patent value, not an aggregate shock interacted with exposure. This is the closest method.
+- **Babina, Fedyk, He & Hodson (2024) and Babina, He & Jiang (2026).** They relate firm outcomes to the firm's own AI investment or hiring.
+
+A search in November 2026 found no paper that inserts an aggregate AI shock series into the panel local projection above, interacted with pre-shock exposure, with financial-statement line items as outcomes. The search was four queries. Treat the gap as not yet contradicted, not as proven.
 
 ---
 
@@ -143,7 +149,7 @@ Use several and check whether they agree.
 
 ### 2. The shock is permanent and cumulative
 
-The effect of a rate surprise decays, so its impulse response returns to zero. A technology shock persists, and with a J-curve its sign can flip: costs rise first, while firms invest in complements, and gains come later (Brynjolfsson, Rock & Syverson 2021; McElheran et al. on manufacturing AI).
+The effect of a rate surprise decays, so its impulse response returns to zero. A technology shock persists, and with a J-curve its measured sign can flip: measured productivity is understated first, while firms invest in unmeasured complements, and the gains show up later (Brynjolfsson, Rock & Syverson 2021; McElheran et al. 2025 on manufacturing AI).
 
 **Design response:** use long horizons, at least 16 to 20 quarters. Expect a response that doesn't revert to zero. Consider long-run restrictions in the style of Galí for the aggregate version. Don't read an early negative coefficient as "AI hurts margins."
 
@@ -151,7 +157,7 @@ The effect of a rate surprise decays, so its impulse response returns to zero. A
 
 A rate hike hits every borrower whether it wants the hit or not. AI affects a firm only if the firm adopts it, and the firms that adopt are a selected group.
 
-**Design response:** interact the shock with *exposure*, not adoption. That gives an intent-to-treat estimate. If you want effects of actual adoption, instrument it. Babina et al. instrumented AI investment with the local supply of university AI graduates.
+**Design response:** interact the shock with *exposure*, not adoption. That gives an intent-to-treat estimate. If you want effects of actual adoption, instrument it. Babina, Fedyk, He & Hodson (2024) instrumented AI investment with firms' earlier hiring ties to universities that were historically strong in AI research.
 
 ### 4. One shock with opposite effects
 
@@ -166,9 +172,9 @@ The demand shock is already large enough to matter at the national level. Estima
 
 ### 5. The investment is mostly invisible in the accounts
 
-Adopters invest mainly in organization capital: process redesign, data, training, internal tools. Accounting expenses almost all of it. Early on, that investment depresses reported margins and inflates SG&A, the opposite of the "AI cuts costs" story, even when the investment is paying off. Babina, He & Jiang (2026) find AI-investing firms build organization capital measured exactly this way, through capitalized SG&A.
+Adopters invest mainly in organization capital: process redesign, data, training, internal tools. Accounting expenses almost all of it. Early on, that investment depresses reported margins and inflates SG&A, the opposite of the "AI cuts costs" story, even when the investment is paying off. Babina, He & Jiang (2026) find AI-investing firms build organization capital, which they measure from workers' job descriptions.
 
-**Design response:** build an adjusted series that capitalizes a share of SG&A and R&D (the Peters & Taylor method). Run every outcome both raw and adjusted. The gap between the two is itself a finding.
+**Design response:** build an adjusted series that capitalizes all of R&D and 30% of SG&A (the Peters & Taylor method). Run every outcome both raw and adjusted. The gap between the two is itself a finding.
 
 ### 6. Reallocation dominates
 
@@ -286,38 +292,39 @@ Each of these is a testable signature that separates AI from known macro shocks.
 ### Shock identification
 - Sims, C. (1980). "Macroeconomics and Reality." *Econometrica*.
 - Blanchard, O. & Quah, D. (1989). "The Dynamic Effects of Aggregate Demand and Supply Disturbances." *AER*.
-- Kuttner, K. (2001). "Monetary Policy Surprises and Interest Rates." *Journal of Monetary Economics*.
-- Romer, C. & Romer, D. (2004). "A New Measure of Monetary Shocks." *AER*.
-- Gürkaynak, R., Sack, B. & Swanson, E. (2005). "Do Actions Speak Louder Than Words?" *International Journal of Central Banking*.
-- Uhlig, H. (2005). "What Are the Effects of Monetary Policy on Output?" *Journal of Monetary Economics*.
-- Romer, C. & Romer, D. (2010). "The Macroeconomic Effects of Tax Changes." *AER*.
+- Kuttner, K. (2001). "Monetary Policy Surprises and Interest Rates: Evidence from the Fed Funds Futures Market." *Journal of Monetary Economics*.
+- Romer, C. & Romer, D. (2004). "A New Measure of Monetary Shocks: Derivation and Implications." *AER*.
+- Gürkaynak, R., Sack, B. & Swanson, E. (2005). "Do Actions Speak Louder Than Words? The Response of Asset Prices to Monetary Policy Actions and Statements." *International Journal of Central Banking*.
+- Uhlig, H. (2005). "What Are the Effects of Monetary Policy on Output? Results from an Agnostic Identification Procedure." *Journal of Monetary Economics*.
+- Romer, C. & Romer, D. (2010). "The Macroeconomic Effects of Tax Changes: Estimates Based on a New Measure of Fiscal Shocks." *AER*.
 - Gertler, M. & Karadi, P. (2015). "Monetary Policy Surprises, Credit Costs, and Economic Activity." *AEJ: Macroeconomics*.
-- Nakamura, E. & Steinsson, J. (2018). "High-Frequency Identification of Monetary Non-Neutrality." *QJE*.
+- Nakamura, E. & Steinsson, J. (2018). "High-Frequency Identification of Monetary Non-Neutrality: The Information Effect." *QJE*.
 - Stock, J. & Watson, M. (2018). "Identification and Estimation of Dynamic Causal Effects in Macroeconomics Using External Instruments." *Economic Journal*.
-- Bauer, M. & Swanson, E. (2023). "A Reassessment of Monetary Policy Surprises and High-Frequency Identification." *NBER Macroeconomics Annual*.
+- Bauer, M. & Swanson, E. (2023). "A Reassessment of Monetary Policy Surprises and High-Frequency Identification." *NBER Macroeconomics Annual 2022*, vol. 37.
 
 ### Estimation
 - Jordà, Ò. (2005). "Estimation and Inference of Impulse Responses by Local Projections." *AER*.
 - Plagborg-Møller, M. & Wolf, C. (2021). "Local Projections and VARs Estimate the Same Impulse Responses." *Econometrica*.
-- Abadie, A., Diamond, A. & Hainmueller, J. (2010). "Synthetic Control Methods for Comparative Case Studies." *JASA*.
+- Abadie, A., Diamond, A. & Hainmueller, J. (2010). "Synthetic Control Methods for Comparative Case Studies: Estimating the Effect of California's Tobacco Control Program." *JASA*.
 - Adão, R., Kolesár, M. & Morales, E. (2019). "Shift-Share Designs: Theory and Inference." *QJE*.
 - Goldsmith-Pinkham, P., Sorkin, I. & Swift, H. (2020). "Bartik Instruments: What, When, Why, and How." *AER*.
 - Borusyak, K., Hull, P. & Jaravel, X. (2022). "Quasi-Experimental Shift-Share Research Designs." *Review of Economic Studies*.
-- Callaway, B., Goodman-Bacon, A. & Sant'Anna, P. (2024). "Difference-in-Differences with a Continuous Treatment."
+- Callaway, B., Goodman-Bacon, A. & Sant'Anna, P. (2024). "Difference-in-Differences with a Continuous Treatment." NBER Working Paper 32117.
 
 ### Aggregation (the missing intercept)
 - Chodorow-Reich, G. (2020). "Regional Data in Macroeconomics: Some Advice for Practitioners." *Journal of Economic Dynamics and Control*.
 - Wolf, C. (2023). "The Missing Intercept: A Demand Equivalence Approach." *AER*.
 
 ### Monetary transmission to firms
-- Kashyap, A., Stein, J. & Wilcox, D. (1993). "Monetary Policy and Credit Conditions." *AER*.
+- Kashyap, A., Stein, J. & Wilcox, D. (1993). "Monetary Policy and Credit Conditions: Evidence from the Composition of External Finance." *AER*.
 - Gertler, M. & Gilchrist, S. (1994). "Monetary Policy, Business Cycles, and the Behavior of Small Manufacturing Firms." *QJE*.
 - Bernanke, B. & Gertler, M. (1995). "Inside the Black Box: The Credit Channel of Monetary Policy Transmission." *JEP*.
 - Bernanke, B. & Kuttner, K. (2005). "What Explains the Stock Market's Reaction to Federal Reserve Policy?" *Journal of Finance*.
 - Ippolito, F., Ozdagli, A. & Perez-Orive, A. (2018). "The Transmission of Monetary Policy Through Bank Lending: The Floating Rate Channel." *Journal of Monetary Economics*.
 - Ottonello, P. & Winberry, T. (2020). "Financial Heterogeneity and the Investment Channel of Monetary Policy." *Econometrica*.
 - Cloyne, J., Ferreira, C., Froemel, M. & Surico, P. (2023). "Monetary Policy, Corporate Finance, and Investment." *Journal of the European Economic Association*.
-- Federal Reserve Board (2023). "Distressed Firms and the Large Effects of Monetary Policy Tightenings." FEDS Notes.
+- Perez-Orive, A. & Timmer, Y. (2023). "Distressed Firms and the Large Effects of Monetary Policy Tightenings." FEDS Notes, Board of Governors of the Federal Reserve System, June 23.
+- Drechsel, T., Lewis, D., Melcangi, D. & Pilossoph, L. (2026). "The Investment Channel of Monetary Policy: Disentangling Firm Heterogeneity." CEPR Discussion Paper 22000.
 - Gormsen, N. & Lazarus, E. (2023). "Duration-Driven Returns." *Journal of Finance*.
 
 ### Other macro shocks
@@ -325,37 +332,40 @@ Each of these is a testable signature that separates AI from known macro shocks.
 - Chen, N., Roll, R. & Ross, S. (1986). "Economic Forces and the Stock Market." *Journal of Business*.
 - Bloom, N. (2009). "The Impact of Uncertainty Shocks." *Econometrica*.
 - Gomes, J., Kogan, L. & Yogo, M. (2009). "Durability of Output and Expected Stock Returns." *JPE*.
-- Kilian, L. (2009). "Not All Oil Price Shocks Are Alike." *AER*.
+- Kilian, L. (2009). "Not All Oil Price Shocks Are Alike: Disentangling Demand and Supply Shocks in the Crude Oil Market." *AER*.
 - Campbell, J., Polk, C. & Vuolteenaho, T. (2010). "Growth or Glamour? Fundamentals and Systematic Risk in Stock Returns." *Review of Financial Studies*.
-- Autor, D., Dorn, D. & Hanson, G. (2013). "The China Syndrome." *AER*.
+- Autor, D., Dorn, D. & Hanson, G. (2013). "The China Syndrome: Local Labor Market Effects of Import Competition in the United States." *AER*.
 - Baker, S., Bloom, N. & Davis, S. (2016). "Measuring Economic Policy Uncertainty." *QJE*.
 - Pierce, J. & Schott, P. (2016). "The Surprisingly Swift Decline of US Manufacturing Employment." *AER*.
 - Zwick, E. & Mahon, J. (2017). "Tax Policy and Heterogeneous Investment Behavior." *AER*.
-- Autor, D., Dorn, D., Hanson, G., Pisano, G. & Shu, P. (2020). "Foreign Competition and Domestic Innovation." *AER: Insights*.
+- Autor, D., Dorn, D., Hanson, G., Pisano, G. & Shu, P. (2020). "Foreign Competition and Domestic Innovation: Evidence from US Patents." *AER: Insights*.
 
 ### Technology, general-purpose technologies, and intangibles
-- David, P. (1990). "The Dynamo and the Computer." *AER Papers & Proceedings*.
+- David, P. (1990). "The Dynamo and the Computer: An Historical Perspective on the Modern Productivity Paradox." *AER Papers & Proceedings*.
 - Bresnahan, T. & Trajtenberg, M. (1995). "General Purpose Technologies: 'Engines of Growth'?" *Journal of Econometrics*.
 - Greenwood, J., Hercowitz, Z. & Krusell, P. (1997). "Long-Run Implications of Investment-Specific Technological Change." *AER*.
-- Galí, J. (1999). "Technology, Employment, and the Business Cycle." *AER*.
+- Galí, J. (1999). "Technology, Employment, and the Business Cycle: Do Technology Shocks Explain Aggregate Fluctuations?" *AER*.
 - Brynjolfsson, E. & Hitt, L. (2003). "Computing Productivity: Firm-Level Evidence." *Review of Economics and Statistics*.
 - Basu, S., Fernald, J. & Kimball, M. (2006). "Are Technology Improvements Contractionary?" *AER*.
 - Beaudry, P. & Portier, F. (2006). "Stock Prices, News, and Economic Fluctuations." *AER*.
 - Corrado, C., Hulten, C. & Sichel, D. (2009). "Intangible Capital and U.S. Economic Growth." *Review of Income and Wealth*.
 - Alexopoulos, M. (2011). "Read All About It!! What Happens Following a Technology Shock?" *AER*.
-- Bloom, N., Sadun, R. & Van Reenen, J. (2012). "Americans Do IT Better." *AER*.
+- Bloom, N., Sadun, R. & Van Reenen, J. (2012). "Americans Do IT Better: US Multinationals and the Productivity Miracle." *AER*.
 - Eisfeldt, A. & Papanikolaou, D. (2013). "Organization Capital and the Cross-Section of Expected Returns." *Journal of Finance*.
 - Kogan, L., Papanikolaou, D., Seru, A. & Stoffman, N. (2017). "Technological Innovation, Resource Allocation, and Growth." *QJE*.
 - Peters, R. & Taylor, L. (2017). "Intangible Capital and the Investment-q Relation." *Journal of Financial Economics*.
-- Acemoglu, D. & Restrepo, P. (2020). "Robots and Jobs." *JPE*.
+- Acemoglu, D. & Restrepo, P. (2020). "Robots and Jobs: Evidence from US Labor Markets." *JPE*.
 - Acemoglu, D., Lelarge, C. & Restrepo, P. (2020). "Competing with Robots: Firm-Level Evidence from France." *AEA Papers & Proceedings*.
-- Brynjolfsson, E., Rock, D. & Syverson, C. (2021). "The Productivity J-Curve." *AEJ: Macroeconomics*.
+- Brynjolfsson, E., Rock, D. & Syverson, C. (2021). "The Productivity J-Curve: How Intangibles Complement General Purpose Technologies." *AEJ: Macroeconomics*.
 - Kelly, B., Papanikolaou, D., Seru, A. & Taddy, M. (2021). "Measuring Technological Innovation over the Long Run." *AER: Insights*.
 - Koch, M., Manuylov, I. & Smolka, M. (2021). "Robots and Firms." *Economic Journal*.
+- McElheran, K., Yang, M.-J., Kroff, Z. & Brynjolfsson, E. (2025). "The Rise of Industrial AI in America: Microfoundations of the Productivity J-curve(s)." US Census Bureau, CES-WP-25-27.
 
 ### AI treated as a shock
-- Eisfeldt, A., Schubert, G. & Zhang, M. (2023). "Generative AI and Firm Values." NBER WP 31222.
-- "The Cross-Section of Stock Returns and AI Exposure" (2026). arXiv:2606.30583.
+- Eisfeldt, A., Schubert, G. & Zhang, M. (2023). "Generative AI and Firm Values." NBER WP 31222, revised January 2026.
+- Babina, T., Fedyk, A., He, A. & Hodson, J. (2024). "Artificial Intelligence, Firm Growth, and Product Innovation." *Journal of Financial Economics* 151.
+- Borri, N., Liu, Y. & Tsyvinski, A. (2026). "The Cross-Section of Stock Returns and AI Exposure." arXiv:2606.30583.
 - Pagliari, M. S. (2026). "Do Markets Dream of Artificial Intelligence? Macroeconomic Effects and International Spillovers of AI News Shocks." De Nederlandsche Bank Working Paper No. 871.
-- Gazzani, A. & Natoli, F. (2026). Cited in Pagliari (2026) as the closest prior contribution.
-- Babina, T., He, A. & Jiang, R. (2026). "Canaries in the Gold Mine." NBER WP 35684.
+- Gazzani, A. G. & Natoli, F. (2026). "The Macroeconomic Effects of AI Technology Shocks." Banca d'Italia Temi di discussione No. 1542.
+- David, de Souza & Schommer (2026). "Firm Growth from the Artificial Intelligence Boom." Chicago Fed Letter 518.
+- Babina, T., He, A. & Jiang, R. (2026). "Canaries in the Gold Mine: Early Productivity Gains from Artificial Intelligence Creating Organization Capital." NBER WP 35684.
