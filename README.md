@@ -39,6 +39,7 @@ Start with [Getting started](CONTRIBUTING.md#getting-started) in the [contributo
 | Path | What it holds |
 |---|---|
 | [paper/research-brief.md](paper/research-brief.md) | The research brief: literature, design, specification, tests and references |
+| [docs/DATA.md](docs/DATA.md) | The data the design needs, where each piece comes from, and the open decisions |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Ways to help check, build and write the paper |
 
 ## Status and open decisions
