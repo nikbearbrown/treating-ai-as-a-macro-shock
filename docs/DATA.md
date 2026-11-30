@@ -1,13 +1,33 @@
 # Data to collect
 
-This is the list of data the design in the [research brief](../paper/research-brief.md) needs, where each piece comes from, and what is still undecided. Nothing has been downloaded yet. Source names and access terms below are from memory of the sources and must be confirmed on each source's own page before a download script is written.
+This is the list of data the design in the [research brief](../paper/research-brief.md) needs, where each piece comes from, and what is still undecided. The free SEC, FRED, macro shock and factor-return data were downloaded to the cluster on 2026-11-30; see [What is on the cluster](#what-is-on-the-cluster). Nothing has been unpacked, cleaned or analysed. For everything not yet downloaded, source names and access terms below are from memory and must be confirmed on each source's own page before a download script is written.
 
 ## Summary
 
 - **Seven kinds of data are needed:** firm financial statements, firm identifiers and sectors, stock returns, an AI exposure measure, the inputs to an AI shock series, the known macro shock series, and a hand-built list of AI events and firm groups.
 - **Most of it is free and public.** SEC filings, FRED, the published macro shock series, O\*NET and BLS tables can all be fetched to the cluster with scripts.
-- **Three pieces may need a licence** and are the decisions to make first: daily stock returns (CRSP), financial statements before 2009 (Compustat), and firm-level workforce data for exposure. Each has a free substitute that weakens one part of the design. See [Decisions](#decisions-that-change-what-we-collect).
+- **Three pieces may need a licence:** daily stock returns (CRSP), financial statements before 2009 (Compustat), and firm-level workforce data for exposure. Each has a free substitute that weakens one part of the design. See [Decisions](#decisions-that-change-what-we-collect).
 - **Where it goes:** `/projects/aiskunks/Papers/treating-ai-as-a-macro-shock/data/` on Explorer, one folder per source, each with a `README.txt` giving the source URL, download date, sha256 and licence. Data is not committed to this repository.
+
+## What is on the cluster
+
+Downloaded on 2026-11-30 by [scripts/fetch_free_data.sh](../scripts/fetch_free_data.sh) to `/projects/aiskunks/Papers/treating-ai-as-a-macro-shock/data/`. Every file downloaded without error, and every archive was opened to confirm it is complete. Each folder has a `README.txt` and a `MANIFEST.tsv` with the source URL, download time, size and sha256 of each file.
+
+| Folder | What it holds | Size |
+|---|---|---|
+| `sec-financial-statements` | SEC Financial Statement Data Sets, 71 quarterly archives, 2009q1 to 2026q3 | 5.4 GB |
+| `sec-edgar-bulk` | `companyfacts.zip`, `submissions.zip` and the ticker-to-CIK file, as of 2026-11-30 | 2.9 GB |
+| `fred` | 17 series: policy rate, Treasury yields, credit spreads, VIX, oil price, GDP, investment, core capital goods orders, industrial production, unemployment, prices, recession dates | 1.3 MB |
+| `macro-shocks` | Bauer and Swanson monetary policy surprises (San Francisco Fed update); Baker, Bloom and Davis policy uncertainty; Baumeister and Hamilton oil supply and demand shocks; Kilian's activity index; the excess bond premium | 0.9 MB |
+| `returns/french` | Kenneth French 3-factor, 5-factor, momentum and 49-industry returns, daily and monthly | 4.9 MB |
+
+Three things to know:
+
+- **Oil shocks are Baumeister and Hamilton's, not Kilian's.** No ready-made file of Kilian's shock series was found. The Baumeister and Hamilton (2019) shocks are published and updated monthly. Kilian's activity index is there if we want to rebuild his shocks.
+- **FRED series are current values,** revised since first release. Real-time vintages were not fetched.
+- **Licences were checked only on the pages the script names.** The policy uncertainty page states CC BY 4.0. The others state none, and the FRED terms page could not be opened. Do not redistribute any of these files.
+
+Still to collect: firm-level stock returns, everything for AI exposure, and the inputs to the AI shock series.
 
 ## What to collect
 
@@ -86,13 +106,13 @@ These enter the same regression as the AI shock, so that the AI effect is estima
 
 ## Decisions that change what we collect
 
-1. **Does Northeastern's WRDS subscription cover CRSP and Compustat for this project?** If yes, use them for returns and for the pre-2009 history. If no, the 2004–06 placebo is dropped (the 2015–18 placebo stays), and returns come from a free source with a stated survivorship caveat.
+1. **Does Northeastern's WRDS subscription cover CRSP and Compustat for this project?** Nik requested a WRDS faculty account on 2026-11-30; it is not yet approved. If yes, use them for returns and for the pre-2009 history. If no, the 2004–06 placebo is dropped (the 2015–18 placebo stays), and returns come from a free source with a stated survivorship caveat.
 2. **Firm-level or industry-level exposure?** Industry-level exposure is free but leaves little variation inside a sector. Firm-level exposure needs a vendor's workforce data or a published firm-level measure.
-3. **Which firms?** All US filers, or a fixed sample such as firms above a size cutoff in 2019. Fix this before building the panel.
+3. **Which firms? Decided 2026-11-30: all US filers** (Nik). The panel is built from every filer in the SEC data, with no size cutoff.
 
 ## Order of work
 
-1. Fetch the free SEC, FRED and macro shock data to the cluster and build the firm-quarter panel.
+1. Fetch the free SEC, FRED and macro shock data to the cluster (done 2026-11-30) and build the firm-quarter panel (not started).
 2. Build the event list by hand.
 3. Settle decisions 1 and 2, then collect returns and exposure.
 4. Build the shock series and compare the constructions.

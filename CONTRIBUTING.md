@@ -1,6 +1,6 @@
 # Help write Treating AI as a Macro Shock
 
-We have a [research brief](paper/research-brief.md) with a proposed design. We don't have a manuscript, data or results yet. We're looking for collaborators who can check the literature, challenge the design, build the data, or tell us where the plan is wrong. You don't need to review the whole brief to help.
+We have a [research brief](paper/research-brief.md) with a proposed design. We don't have a manuscript or results yet, and the data is downloaded but not built into a panel. We're looking for collaborators who can check the literature, challenge the design, build the data, or tell us where the plan is wrong. You don't need to review the whole brief to help.
 
 **If you have an hour:** check one citation in the brief against its source, or read one part and [open an issue](https://github.com/nikbearbrown/treating-ai-as-a-macro-shock/issues/new) with one claim you would keep, change, or qualify. Name the part, explain why, and include a source if you have one.
 
