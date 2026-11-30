@@ -79,8 +79,10 @@ if want macro; then
   fetch macro-shocks All_Daily_Policy_Data.csv       "https://www.policyuncertainty.com/media/All_Daily_Policy_Data.csv"
   # Baumeister and Hamilton (2019) monthly structural oil supply and demand shocks.
   # https://sites.google.com/site/cjsbaumeister/datasets
-  fetch macro-shocks baumeister-hamilton-oil-shocks-a.xlsx "https://drive.google.com/uc?export=download&id=1neFXLrIvGwggebQRwjmtrWK-dfQZ9NH8"
-  fetch macro-shocks baumeister-hamilton-oil-shocks-b.xlsx "https://drive.google.com/uc?export=download&id=1_LMvR279GJl7U64wY0EsbZ4Kjv-if7N4"
+  fetch macro-shocks baumeister-hamilton-oil-supply-shocks.xlsx "https://drive.google.com/uc?export=download&id=1OsA8btgm2rmDucUFngiLkwv4uywTDmya"
+  fetch macro-shocks baumeister-hamilton-oil-demand-shocks.xlsx "https://drive.google.com/uc?export=download&id=1neFXLrIvGwggebQRwjmtrWK-dfQZ9NH8"
+  # Baumeister (2023) market-based oil price shocks, 1986M1-2023M4 (not updated).
+  fetch macro-shocks baumeister-market-based-oil-price-shocks.xlsx "https://drive.google.com/uc?export=download&id=1_LMvR279GJl7U64wY0EsbZ4Kjv-if7N4"
   # Kilian index of global real economic activity. https://www.dallasfed.org/research/igrea
   fetch macro-shocks kilian-igrea.xlsx "https://www.dallasfed.org/-/media/Documents/research/igrea/igrea.xlsx"
   # Gilchrist and Zakrajsek excess bond premium, updated by the Federal Reserve Board.
