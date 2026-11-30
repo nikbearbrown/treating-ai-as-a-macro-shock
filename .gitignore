@@ -2,5 +2,7 @@
 /source/
 /data/
 /logs/
+/derived/
+/env/
 __pycache__/
 .DS_Store

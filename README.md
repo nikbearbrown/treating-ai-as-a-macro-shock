@@ -2,9 +2,9 @@
 
 **Applying macro-finance methods to company financial statements**
 
-[Read the research brief](paper/research-brief.md) · [Data plan](docs/DATA.md) · [Citation check](paper/citation-check.md) · [Help with the paper](CONTRIBUTING.md)
+[Read the research brief](paper/research-brief.md) · [Data plan](docs/DATA.md) · [Panel](docs/PANEL.md) · [Citation check](paper/citation-check.md) · [Help with the paper](CONTRIBUTING.md)
 
-*Treating AI as a Macro Shock* asks whether the methods macroeconomists use to measure how interest-rate, oil and trade shocks reach individual companies can measure how AI reaches them. This repository holds the research brief and the proposed design. There is no manuscript and no result yet. The free public data is downloaded but not yet built into a panel.
+*Treating AI as a Macro Shock* asks whether the methods macroeconomists use to measure how interest-rate, oil and trade shocks reach individual companies can measure how AI reaches them. This repository holds the research brief and the proposed design. There is no manuscript and no result yet. The free public data is downloaded and a first firm-quarter panel is built from it.
 
 **We're inviting collaborators.** Check one citation, challenge one design choice, build one data series, or tell us about a paper that has already done this. You don't need to review the whole brief to help.
 
@@ -24,7 +24,7 @@ There is no manuscript yet. The closest document is the [research brief](paper/r
 - **Test the gap claim properly.** A short search found close papers but none with this design. Do a full literature search, starting from the papers that cite the ones in the [gap table](paper/citation-check.md#the-gap-search).
 - **Settle the two open data decisions** in the [data plan](docs/DATA.md#decisions-that-change-what-we-collect): WRDS access (requested, not yet approved) and firm-level or industry-level exposure. The sample is decided: all US filers.
 - **Build the AI shock series** from at least two of the three sources the brief names: market data, text, and the price of model capability.
-- **Build the firm-quarter panel** on the Explorer cluster from SEC XBRL filings, handling the fourth-quarter and year-to-date problems the brief lists.
+- **Finish the firm-quarter panel.** A [first build](docs/PANEL.md) has 396,837 firm-quarters. Still to do: a combined SG&A measure (only a third of rows have SG&A as one figure), employee counts, a person's check of numbers against filed statements, and the cleaning rules.
 - **Choose and build the exposure measure,** using only information from before 2020.
 - **Write the manuscript,** starting with the design and the placebo tests, before any result is run.
 
@@ -42,12 +42,14 @@ Start with [Getting started](CONTRIBUTING.md#getting-started) in the [contributo
 | [paper/research-brief.md](paper/research-brief.md) | The research brief: literature, design, specification, tests and references |
 | [docs/DATA.md](docs/DATA.md) | The data the design needs, where each piece comes from, and the open decisions |
 | [paper/citation-check.md](paper/citation-check.md) | What was checked in the brief on 2026-11-29, what was corrected, and what is still unchecked |
+| [docs/PANEL.md](docs/PANEL.md) | The firm-quarter panel: what it holds, the rules, coverage, the check and its limits |
+| [code/panel](code/panel) | The code that builds and checks the panel |
 | [scripts/fetch_free_data.sh](scripts/fetch_free_data.sh) | The script that downloads the free public data |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Ways to help check, build and write the paper |
 
 ## Status and open decisions
 
-- **Stage: research brief.** The free SEC, FRED, macro shock and factor-return data were downloaded on 2026-11-30. No panel has been built and no regression has been run.
+- **Stage: research brief.** The free SEC, FRED, macro shock and factor-return data were downloaded on 2026-11-30. A first firm-quarter panel was built the same day and checked against a second SEC file for ten firms. No regression has been run.
 - **The citations have had one pass.** Every reference exists. The descriptions were checked against abstracts by AI agents and no person has reviewed the result. See the [citation check](paper/citation-check.md).
 - **Cluster folder:** `/projects/aiskunks/Papers/treating-ai-as-a-macro-shock` on Explorer holds a clone of this repository and the downloaded data. The [data plan](docs/DATA.md#what-is-on-the-cluster) lists what is there.
 - **The code in the brief is a sketch.** It has not been run.

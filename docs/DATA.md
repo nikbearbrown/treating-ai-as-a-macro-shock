@@ -1,6 +1,6 @@
 # Data to collect
 
-This is the list of data the design in the [research brief](../paper/research-brief.md) needs, where each piece comes from, and what is still undecided. The free SEC, FRED, macro shock and factor-return data were downloaded to the cluster on 2026-11-30; see [What is on the cluster](#what-is-on-the-cluster). Nothing has been unpacked, cleaned or analysed. For everything not yet downloaded, source names and access terms below are from memory and must be confirmed on each source's own page before a download script is written.
+This is the list of data the design in the [research brief](../paper/research-brief.md) needs, where each piece comes from, and what is still undecided. The free SEC, FRED, macro shock and factor-return data were downloaded to the cluster on 2026-11-30; see [What is on the cluster](#what-is-on-the-cluster). A first firm-quarter panel has been built from the SEC data; see [the panel](PANEL.md). Nothing has been cleaned or analysed. For everything not yet downloaded, source names and access terms below are from memory and must be confirmed on each source's own page before a download script is written.
 
 ## Summary
 
@@ -112,7 +112,7 @@ These enter the same regression as the AI shock, so that the AI effect is estima
 
 ## Order of work
 
-1. Fetch the free SEC, FRED and macro shock data to the cluster (done 2026-11-30) and build the firm-quarter panel (not started).
+1. Fetch the free SEC, FRED and macro shock data to the cluster (done 2026-11-30) and build the firm-quarter panel (first build done 2026-11-30; see [the panel](PANEL.md)).
 2. Build the event list by hand.
 3. Settle decisions 1 and 2, then collect returns and exposure.
 4. Build the shock series and compare the constructions.
