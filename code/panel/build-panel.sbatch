@@ -21,7 +21,7 @@ for s in $STEPS; do
   case "$s" in
     extract) "$PY" extract.py "$ROOT/data/sec-financial-statements" "$ROOT/derived/extract" ;;
     build)   "$PY" build_panel.py "$ROOT/derived/extract" "$ROOT/derived/firm-quarter-panel" ;;
-    check)   "$PY" check_panel.py "$ROOT/derived/firm-quarter-panel" "$ROOT/data/sec-edgar-bulk/companyfacts.zip" ;;
+    check)   "$PY" check_panel.py "$ROOT/derived/firm-quarter-panel" "$ROOT/data/sec-edgar-bulk/companyfacts.zip" "$ROOT/derived/extract" ;;
     *) echo "unknown step $s"; exit 2 ;;
   esac
 done

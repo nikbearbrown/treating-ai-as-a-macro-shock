@@ -15,11 +15,20 @@ The rules, in order:
 1. Dates. The SEC data rounds every period end to the nearest month end. A
    period is identified by that month.
 
-2. One value per fact. The same fact (firm, tag, period end, span) is reported
-   in several filings: first in its own quarter, later as a comparison figure.
-   The panel keeps the value from the most recently filed report, so restated
-   figures replace the originals. facts.parquet also keeps the first-filed
-   value in `value_first` and counts how many distinct values were reported.
+2. One value per fact, as originally reported. The same fact (firm, tag,
+   period end, span) is reported in several filings: first in the report for
+   its own period, later as a comparison figure, sometimes restated. The panel
+   uses the value from the report for the fact's own period (`value_own`; if
+   that report was amended, the amendment's value). When no such report holds
+   the fact, it falls back to the most recently filed value (`value`).
+   facts.parquet keeps both, plus the first-filed value and a count of the
+   distinct values reported.
+
+   Why not the latest value: a fourth quarter is a full-year figure minus a
+   nine-month figure. After a spin-off or other restatement the full year is
+   restated in later reports and the nine months often is not, so the latest
+   values describe two different companies and the difference is wrong.
+   Values from the reports for their own periods belong together.
 
 3. Quarterly flows. Income-statement and cash-flow items are reported for
    spans of 1, 2, 3 or 4 quarters. The quarterly value for the period ending
@@ -29,7 +38,12 @@ The rules, in order:
      ytd3     the 3-quarter value ending m minus the 2-quarter value ending m-3
      ytd4     the 4-quarter value ending m minus the 3-quarter value ending m-3
    ytd4 is how the fourth quarter is obtained, because firms do not file one.
-   Both values in a subtraction must carry the same tag.
+   Both values in a subtraction must carry the same tag. Both are taken as
+   originally reported when both exist that way (pairing 'own'); otherwise
+   both are the latest values (pairing 'latest'). A restatement between the
+   third-quarter report and the annual report still breaks the subtraction,
+   and nothing here can repair that. The panel column n_computed counts the
+   flow items in a row that come from a subtraction.
 
 4. Concepts. For each firm and period, a concept takes the first tag in its
    list (concepts.py) that has a value.
@@ -102,12 +116,13 @@ say("firms with a filing", "SELECT count(DISTINCT cik) FROM sub")
 con.execute(f"""
 CREATE TABLE facts AS
 WITH raw AS (
-  SELECT s.cik, n.tag, {month_index('n.ddate')} AS m, n.qtrs, n.value, s.filed, n.adsh
+  SELECT s.cik, n.tag, {month_index('n.ddate')} AS m, n.qtrs, n.value, s.filed, n.adsh, s.m AS report_m
   FROM read_parquet('{extract_dir}/num/*.parquet') n JOIN sub s USING (adsh)
   WHERE length(n.ddate) = 8 AND n.qtrs BETWEEN 0 AND 4
 )
 SELECT cik, tag, m, qtrs,
        arg_max(value, (filed, adsh))  AS value,
+       arg_max(value, (filed, adsh)) FILTER (WHERE report_m = m) AS value_own,
        arg_min(value, (filed, adsh))  AS value_first,
        max(filed)                     AS filed_last,
        min(filed)                     AS filed_first,
@@ -118,6 +133,8 @@ FROM raw GROUP BY cik, tag, m, qtrs
 say("numbers kept after extract", f"SELECT count(*) FROM read_parquet('{extract_dir}/num/*.parquet')")
 say("distinct facts", "SELECT count(*) FROM facts")
 say("facts reported with more than one value (restated)", "SELECT count(*) FROM facts WHERE n_values > 1")
+say("facts with a value from the report for their own period", "SELECT count(*) FROM facts WHERE value_own IS NOT NULL")
+say("of those, facts where the latest value differs", "SELECT count(*) FROM facts WHERE value_own IS NOT NULL AND value_own <> value")
 con.execute(f"COPY facts TO '{out_dir}/facts.parquet' (FORMAT parquet, COMPRESSION zstd)")
 
 # ---- concept map ---------------------------------------------------------
@@ -132,18 +149,26 @@ con.executemany("INSERT INTO cmap VALUES (?,?,?,?)", rows)
 # ---- quarterly values, by tag -------------------------------------------
 con.execute("""
 CREATE TABLE tagq AS
-WITH f AS (SELECT cik, tag, m, qtrs, value FROM facts JOIN cmap USING (tag) WHERE kind = 'flow' AND qtrs >= 1),
+WITH f AS (SELECT cik, tag, m, qtrs, value, value_own FROM facts JOIN cmap USING (tag) WHERE kind = 'flow' AND qtrs >= 1),
 cand AS (
-  SELECT cik, tag, m, value, 'direct' AS method, 1 AS pref FROM f WHERE qtrs = 1
+  SELECT cik, tag, m, coalesce(value_own, value) AS value, 'direct' AS method,
+         CASE WHEN value_own IS NOT NULL THEN 'own' ELSE 'latest' END AS pairing, 1 AS pref
+  FROM f WHERE qtrs = 1
   UNION ALL
-  SELECT a.cik, a.tag, a.m, a.value - b.value, 'ytd' || a.qtrs, a.qtrs
+  SELECT a.cik, a.tag, a.m,
+         CASE WHEN a.value_own IS NOT NULL AND b.value_own IS NOT NULL THEN a.value_own - b.value_own
+              ELSE a.value - b.value END,
+         'ytd' || a.qtrs,
+         CASE WHEN a.value_own IS NOT NULL AND b.value_own IS NOT NULL THEN 'own' ELSE 'latest' END,
+         a.qtrs
   FROM f a JOIN f b ON a.cik = b.cik AND a.tag = b.tag AND b.m = a.m - 3 AND b.qtrs = a.qtrs - 1
   WHERE a.qtrs >= 2
 )
-SELECT cik, tag, m, arg_min(value, pref) AS value, arg_min(method, pref) AS method
+SELECT cik, tag, m, arg_min(value, pref) AS value, arg_min(method, pref) AS method, arg_min(pairing, pref) AS pairing
 FROM cand GROUP BY cik, tag, m
 UNION ALL
-SELECT cik, tag, m, value, 'balance' FROM facts JOIN cmap USING (tag) WHERE kind = 'stock' AND qtrs = 0
+SELECT cik, tag, m, coalesce(value_own, value), 'balance', CASE WHEN value_own IS NOT NULL THEN 'own' ELSE 'latest' END
+FROM facts JOIN cmap USING (tag) WHERE kind = 'stock' AND qtrs = 0
 """)
 
 # ---- concepts: first tag with a value -----------------------------------
@@ -152,13 +177,26 @@ CREATE TABLE quarterly AS
 SELECT t.cik, c.concept, t.m,
        arg_min(t.value, c.prio)  AS value,
        arg_min(t.tag, c.prio)    AS tag,
-       arg_min(t.method, c.prio) AS method
+       arg_min(t.method, c.prio) AS method,
+       arg_min(t.pairing, c.prio) AS pairing
 FROM tagq t JOIN cmap c USING (tag)
 GROUP BY t.cik, c.concept, t.m
 """)
 con.execute(f"COPY quarterly TO '{out_dir}/quarterly.parquet' (FORMAT parquet, COMPRESSION zstd)")
 say("firm-concept-period values", "SELECT count(*) FROM quarterly")
 say("flow values by method", "SELECT method, count(*) FROM quarterly WHERE method <> 'balance' GROUP BY 1 ORDER BY 1")
+say("values by method and pairing", "SELECT method, pairing, count(*) FROM quarterly GROUP BY 1, 2 ORDER BY 1, 2")
+say("share negative, by line item and method (revenue, sga, general_admin, sales_marketing)", """
+    SELECT concept, method, count(*), round(100.0 * avg((value < 0)::INT), 2) FROM quarterly
+    WHERE concept IN ('revenue', 'sga', 'general_admin', 'sales_marketing') GROUP BY 1, 2 ORDER BY 1, 2""")
+say("share negative among computed fourth quarters, by pairing", """
+    SELECT concept, pairing, count(*), round(100.0 * avg((value < 0)::INT), 2) FROM quarterly
+    WHERE concept IN ('revenue', 'sga') AND method = 'ytd4' GROUP BY 1, 2 ORDER BY 1, 2""")
+say("computed fourth-quarter revenue: share negative, by absolute size of the value", """
+    SELECT CASE WHEN abs(value) < 2.5e5 THEN 'a under 0.25m' WHEN abs(value) < 2.5e6 THEN 'b 0.25-2.5m'
+                WHEN abs(value) < 2.5e7 THEN 'c 2.5-25m' ELSE 'd over 25m' END, count(*),
+           round(100.0 * avg((value < 0)::INT), 2)
+    FROM quarterly WHERE concept = 'revenue' AND method = 'ytd4' GROUP BY 1 ORDER BY 1""")
 
 # ---- rows: one per firm and filed period ---------------------------------
 # For each firm and period, describe it from the original report when there
@@ -183,7 +221,9 @@ FROM sub GROUP BY cik, m
 
 concepts = list(FLOW) + list(STOCK)
 pivot_cols = ",\n".join(f"max(value) FILTER (WHERE concept = '{c}') AS {c}" for c in concepts)
-con.execute(f"CREATE TABLE wide AS SELECT cik, m, {pivot_cols} FROM quarterly GROUP BY cik, m")
+con.execute(f"""CREATE TABLE wide AS SELECT cik, m, {pivot_cols},
+    count(*) FILTER (WHERE method LIKE 'ytd%') AS n_computed
+    FROM quarterly GROUP BY cik, m""")
 
 con.execute(f"""
 CREATE TABLE panel AS
@@ -211,7 +251,8 @@ SELECT p.cik, p.name, p.sic, p.countryba, p.stprba, p.countryinc,
             WHEN w.general_admin IS NULL THEN NULL
             WHEN coalesce(w.sales_marketing, w.selling, w.marketing) IS NOT NULL THEN 'parts'
             ELSE 'ga_only'
-       END AS sga_method
+       END AS sga_method,
+       coalesce(w.n_computed, 0) AS n_computed
 FROM periods p LEFT JOIN wide w USING (cik, m)
 ORDER BY cik, period_end
 """)

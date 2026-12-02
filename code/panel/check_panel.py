@@ -1,12 +1,15 @@
 """Step 3. Check the panel against the SEC's company-facts file.
 
-    python check_panel.py PANEL_DIR COMPANYFACTS_ZIP
+    python check_panel.py PANEL_DIR COMPANYFACTS_ZIP EXTRACT_DIR
 
 The panel is built from the Financial Statement Data Sets. The company-facts
 archive is a separate SEC file with the same filings in a different layout:
 one JSON per firm, with real start and end dates for every number. This script
 rebuilds quarterly values for ten named firms from that file, with its own
-code, and compares them with the panel.
+code, and compares them with the panel. It follows the same rule as the build:
+a value is taken from the report for its own period when there is one, else
+from the latest report. The period each report covers comes from the filing
+list in EXTRACT_DIR, which is the one input the two sides share.
 
 What this can show: mistakes in our extract, joins, choice between filings and
 year-to-date subtraction. What it cannot show: errors in the filings' own XBRL
@@ -34,7 +37,7 @@ CONCEPTS = ["revenue", "sga", "rd", "operating_income", "net_income", "capex",
             "operating_cash_flow", "total_assets", "cash"]
 FORMS = {"10-Q", "10-K", "10-Q/A", "10-K/A", "10-QT", "10-KT"}
 
-panel_dir, cf_zip = sys.argv[1], sys.argv[2]
+panel_dir, cf_zip, extract_dir = sys.argv[1], sys.argv[2], sys.argv[3]
 out = []
 
 
@@ -51,13 +54,14 @@ def month(d):
     return idx - 1 if day <= 15 else idx
 
 
-def rebuild(facts, concept):
-    """Quarterly values {month: value} for one concept from company-facts JSON."""
+def rebuild(facts, concept, report_month):
+    """Quarterly values {month: value} for one concept from company-facts JSON.
+    report_month maps a filing number to the month its report covers."""
     is_flow = concept in FLOW
     result = {}
     for prio, tag in enumerate((FLOW if is_flow else STOCK)[concept]):
         rows = facts.get("us-gaap", {}).get(tag, {}).get("units", {}).get("USD", [])
-        best = {}  # (month, span) -> (filed, accn, value)
+        best, own = {}, {}  # (month, span) -> (filed, accn, value); own = from the report for that month
         for r in rows:
             if r.get("form") not in FORMS:
                 continue
@@ -75,13 +79,21 @@ def rebuild(facts, concept):
             cand = (r["filed"].replace("-", ""), r["accn"], r["val"])
             if key not in best or cand[:2] > best[key][:2]:
                 best[key] = cand
+            if report_month.get(r["accn"]) == m and (key not in own or cand[:2] > own[key][:2]):
+                own[key] = cand
         tagq = {}
-        for (m, span), (_, _, v) in best.items():
+        for key in best:
+            m, span = key
             if span <= 1:
-                tagq.setdefault(m, (span, v))
-        for (m, span), (_, _, v) in sorted(best.items(), key=lambda kv: kv[0][1]):
-            if span >= 2 and m not in tagq and (m - 3, span - 1) in best:
-                tagq[m] = (span, v - best[(m - 3, span - 1)][2])
+                tagq.setdefault(m, (span, own.get(key, best[key])[2]))
+        for key in sorted(best, key=lambda k: k[1]):
+            m, span = key
+            prev = (m - 3, span - 1)
+            if span >= 2 and m not in tagq and prev in best:
+                if key in own and prev in own:
+                    tagq[m] = (span, own[key][2] - own[prev][2])
+                else:
+                    tagq[m] = (span, best[key][2] - best[prev][2])
         for m, (_, v) in tagq.items():
             if m not in result:
                 result[m] = v
@@ -95,6 +107,12 @@ panel = con.execute(f"""
     FROM read_parquet('{panel_dir}/panel.parquet') WHERE cik IN ({",".join(map(str, FIRMS))})
 """).fetchall()
 
+report_month = dict(con.execute(f"""
+    SELECT adsh, CAST(substr(period,1,4) AS INTEGER)*12 + CAST(substr(period,5,2) AS INTEGER) - 1
+    FROM read_parquet('{extract_dir}/sub/*.parquet')
+    WHERE length(period) = 8 AND CAST(cik AS BIGINT) IN ({",".join(map(str, FIRMS))})
+""").fetchall())
+
 z = zipfile.ZipFile(cf_zip)
 total = {"match": 0, "differ": 0, "panel only": 0, "facts only": 0, "both empty": 0}
 differ_rows, samples = [], []
@@ -103,7 +121,7 @@ say("")
 say(f"{'firm':16} {'quarters':>8} {'match':>7} {'differ':>7} {'panel only':>11} {'facts only':>11}")
 for cik, name in FIRMS.items():
     facts = json.loads(z.read(f"CIK{cik:010d}.json"))["facts"]
-    rebuilt = {c: rebuild(facts, c) for c in CONCEPTS}
+    rebuilt = {c: rebuild(facts, c, report_month) for c in CONCEPTS}
     rows = [r for r in panel if r[0] == cik]
     tally = dict.fromkeys(total, 0)
     for r in rows:
