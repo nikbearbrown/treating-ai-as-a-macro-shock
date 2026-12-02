@@ -15,6 +15,12 @@ The rules, in order:
 1. Dates. The SEC data rounds every period end to the nearest month end. A
    period is identified by that month.
 
+1b. Two sources. Numbers come from the Financial Statement Data Sets. That
+   data leaves out the statements of some filings (for example an annual
+   report that includes them by reference to an exhibit), so numbers the
+   statement data lacks for a filing are filled in from the SEC company-facts
+   archive (extract_companyfacts.py).
+
 2. One value per fact, as originally reported. The same fact (firm, tag,
    period end, span) is reported in several filings: first in the report for
    its own period, later as a comparison figure, sometimes restated. The panel
@@ -115,14 +121,25 @@ say("firms with a filing", "SELECT count(DISTINCT cik) FROM sub")
 # ---- one value per fact --------------------------------------------------
 con.execute(f"""
 CREATE TABLE facts AS
-WITH raw AS (
-  SELECT s.cik, n.tag, {month_index('n.ddate')} AS m, n.qtrs, n.value, s.filed, n.adsh, s.m AS report_m
+WITH fsds AS (
+  SELECT s.cik, n.tag, {month_index('n.ddate')} AS m, n.qtrs, n.value, s.filed, n.adsh, s.m AS report_m,
+         'statement data' AS source
   FROM read_parquet('{extract_dir}/num/*.parquet') n JOIN sub s USING (adsh)
   WHERE length(n.ddate) = 8 AND n.qtrs BETWEEN 0 AND 4
-)
+),
+-- Company facts fill gaps only: a number the statement data does not have
+-- for the same filing, tag, period end and span.
+gaps AS (
+  SELECT s.cik, c.tag, c.m, c.qtrs, c.value, s.filed, c.adsh, s.m AS report_m, 'company facts' AS source
+  FROM read_parquet('{extract_dir}/companyfacts.parquet') c JOIN sub s USING (adsh)
+  ANTI JOIN fsds f ON f.adsh = c.adsh AND f.tag = c.tag AND f.m = c.m AND f.qtrs = c.qtrs
+),
+raw AS (SELECT * FROM fsds UNION ALL SELECT * FROM gaps)
 SELECT cik, tag, m, qtrs,
        arg_max(value, (filed, adsh))  AS value,
        arg_max(value, (filed, adsh)) FILTER (WHERE report_m = m) AS value_own,
+       arg_max(source, (filed, adsh)) FILTER (WHERE report_m = m) AS source_own,
+       count(*) FILTER (WHERE source = 'company facts') AS n_from_company_facts,
        arg_min(value, (filed, adsh))  AS value_first,
        max(filed)                     AS filed_last,
        min(filed)                     AS filed_first,
@@ -133,6 +150,8 @@ FROM raw GROUP BY cik, tag, m, qtrs
 say("numbers kept after extract", f"SELECT count(*) FROM read_parquet('{extract_dir}/num/*.parquet')")
 say("distinct facts", "SELECT count(*) FROM facts")
 say("facts reported with more than one value (restated)", "SELECT count(*) FROM facts WHERE n_values > 1")
+say("distinct facts found only in company facts", "SELECT count(*) FROM facts WHERE n_from_company_facts = n_reports")
+say("own-period values that come from company facts", "SELECT count(*) FROM facts WHERE source_own = 'company facts'")
 say("facts with a value from the report for their own period", "SELECT count(*) FROM facts WHERE value_own IS NOT NULL")
 say("of those, facts where the latest value differs", "SELECT count(*) FROM facts WHERE value_own IS NOT NULL AND value_own <> value")
 con.execute(f"COPY facts TO '{out_dir}/facts.parquet' (FORMAT parquet, COMPRESSION zstd)")
