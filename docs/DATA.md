@@ -39,7 +39,7 @@ The outcome variables and most firm traits.
 |---|---|---|---|
 | Quarterly line items for all US filers, 2009 onward | SEC Financial Statement Data Sets (quarterly archives of XBRL numbers from 10-Q and 10-K) | Free, public | The main panel. One archive per quarter. |
 | The same facts by company, for checks and gaps | SEC EDGAR bulk `companyfacts` archive | Free, public | Used to check ten firm-quarters against the filed statements. |
-| Statements before 2009 | Compustat quarterly, through WRDS | Licensed | Needed only for the 2004–06 placebo. XBRL filing began in 2009 for the largest filers and later for the rest. |
+| Statements before 2009 | Compustat quarterly, through WRDS | Licensed | Needed for the 2004–06 placebo and for longer expense histories. XBRL filing began in 2009 for the largest filers and later for the rest. |
 
 Line items to extract: revenue; cost of revenue; SG&A, and where reported its parts (sales and marketing, general and administrative); R&D; operating income; capital expenditure; operating cash flow; share repurchases; dividends; total assets; total debt; cash; interest expense; employee count.
 
@@ -106,7 +106,7 @@ These enter the same regression as the AI shock, so that the AI effect is estima
 
 ## Decisions that change what we collect
 
-1. **Does Northeastern's WRDS subscription cover CRSP and Compustat for this project?** Nik requested a WRDS faculty account on 2026-11-30; it is not yet approved. If yes, use them for returns and for the pre-2009 history. If no, the 2004–06 placebo is dropped (the 2015–18 placebo stays), and returns come from a free source with a stated survivorship caveat.
+1. **WRDS access verified for CRSP Daily Stock File (CIZ) and Compustat North America Fundamentals Quarterly.** On December 2 both historical test queries succeeded for one issuer in 2005. The full pull and date-effective CCM linkage are pending. Keep the 2004–06 placebo in the design, subject to verifying wider pre-2009 coverage. See the [WRDS acquisition plan](wrds-acquisition-plan.md) for extract scope, storage rules, and related datasets.
 2. **Firm-level or industry-level exposure?** Industry-level exposure is free but leaves little variation inside a sector. Firm-level exposure needs a vendor's workforce data or a published firm-level measure.
 3. **Which firms? Decided 2026-11-30: all US filers** (Nik). The panel is built from every filer in the SEC data, with no size cutoff.
 
