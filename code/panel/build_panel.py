@@ -45,6 +45,20 @@ The rules, in order:
    non-current plus current portions. It is null when no long-term debt tag
    and no short-term tag is present. Firms tag debt in many ways; treat this
    column as approximate and use the component columns to rebuild it.
+
+7. Combined SG&A. Only about a third of rows report SG&A as one tagged
+   figure. sga_combined fills it in, and sga_method says how:
+     reported   the firm's own SellingGeneralAndAdministrativeExpense
+     parts      general and administrative expense plus selling expense, where
+                selling expense is SellingAndMarketingExpense if present, else
+                SellingExpense plus MarketingExpense (either may be missing)
+     ga_only    general and administrative expense alone, for firms that tag
+                no selling line
+   Nothing is filled in for a firm that tags a selling line and no general
+   and administrative line. ga_only is the largest group and the weakest: it
+   is right for a firm with no selling costs and too low for a firm that
+   puts them under a tag this build does not read. Filter on sga_method to
+   leave it out.
 """
 import os
 import sys
@@ -187,7 +201,17 @@ SELECT p.cik, p.name, p.sic, p.countryba, p.stprba, p.countryinc,
             ELSE coalesce(w.long_term_debt_total,
                           coalesce(w.long_term_debt_noncurrent, 0) + coalesce(w.long_term_debt_current, 0))
                  + coalesce(w.short_term_borrowings, 0) + coalesce(w.commercial_paper, 0)
-       END AS total_debt
+       END AS total_debt,
+       CASE WHEN w.sga IS NOT NULL THEN w.sga
+            WHEN w.general_admin IS NULL THEN NULL
+            ELSE w.general_admin + coalesce(w.sales_marketing,
+                                            coalesce(w.selling, 0) + coalesce(w.marketing, 0))
+       END AS sga_combined,
+       CASE WHEN w.sga IS NOT NULL THEN 'reported'
+            WHEN w.general_admin IS NULL THEN NULL
+            WHEN coalesce(w.sales_marketing, w.selling, w.marketing) IS NOT NULL THEN 'parts'
+            ELSE 'ga_only'
+       END AS sga_method
 FROM periods p LEFT JOIN wide w USING (cik, m)
 ORDER BY cik, period_end
 """)
@@ -198,8 +222,43 @@ say("panel firms", "SELECT count(DISTINCT cik) FROM panel")
 say("first and last period end", "SELECT min(period_end), max(period_end) FROM panel")
 say("rows with a US business address", "SELECT count(*) FROM panel WHERE countryba = 'US'")
 say("rows by form", "SELECT form, count(*) FROM panel GROUP BY 1 ORDER BY 2 DESC")
-for c in concepts + ["total_debt"]:
+for c in concepts + ["total_debt", "sga_combined"]:
     say(f"share of rows with {c}", f"SELECT round(avg(CASE WHEN {c} IS NOT NULL THEN 1.0 ELSE 0 END), 3) FROM panel")
+# ---- combined SG&A: coverage and tests -----------------------------------
+PARTS = "(general_admin + coalesce(sales_marketing, coalesce(selling, 0) + coalesce(marketing, 0)))"
+HAS_SELLING = "coalesce(sales_marketing, selling, marketing) IS NOT NULL"
+say("sga_combined rows by method", "SELECT sga_method, count(*) FROM panel GROUP BY 1 ORDER BY 2 DESC")
+say("sga_combined rows by method, rows with revenue only",
+    "SELECT sga_method, count(*) FROM panel WHERE revenue IS NOT NULL GROUP BY 1 ORDER BY 2 DESC")
+say("share of rows with sga_combined, by calendar year (all methods | without ga_only)", """
+    SELECT cal_year, round(avg((sga_combined IS NOT NULL)::INT), 3),
+           round(avg((sga_method IN ('reported','parts'))::INT), 3)
+    FROM panel WHERE cal_year >= 2010 GROUP BY 1 ORDER BY 1""")
+# Test of 'parts': rows where the firm reports SG&A and also both parts.
+say("test of parts: rows with reported SG&A, G&A and a selling line", f"""
+    SELECT count(*) FROM panel WHERE sga IS NOT NULL AND general_admin IS NOT NULL AND {HAS_SELLING} AND sga <> 0""")
+say("test of parts: share of those rows where parts sum to within 1% of reported SG&A", f"""
+    SELECT round(avg((abs({PARTS} - sga) <= 0.01 * abs(sga))::INT), 3)
+    FROM panel WHERE sga IS NOT NULL AND general_admin IS NOT NULL AND {HAS_SELLING} AND sga <> 0""")
+say("test of parts: quartiles of parts / reported SG&A", f"""
+    SELECT quantile_cont({PARTS} / sga, [0.1, 0.25, 0.5, 0.75, 0.9])
+    FROM panel WHERE sga IS NOT NULL AND general_admin IS NOT NULL AND {HAS_SELLING} AND sga <> 0""")
+# Test of 'ga_only': rows where the firm reports SG&A and G&A but no selling line.
+say("test of ga_only: rows with reported SG&A and G&A, no selling line", f"""
+    SELECT count(*) FROM panel WHERE sga IS NOT NULL AND general_admin IS NOT NULL AND NOT ({HAS_SELLING}) AND sga <> 0""")
+say("test of ga_only: quantiles (10, 25, 50, 75, 90) of G&A / reported SG&A", f"""
+    SELECT quantile_cont(general_admin / sga, [0.1, 0.25, 0.5, 0.75, 0.9])
+    FROM panel WHERE sga IS NOT NULL AND general_admin IS NOT NULL AND NOT ({HAS_SELLING}) AND sga <> 0""")
+say("firms with sga_combined in at least one row", "SELECT count(DISTINCT cik) FROM panel WHERE sga_combined IS NOT NULL")
+say("of those, firms whose method changes over time", """
+    SELECT count(*) FROM (SELECT cik FROM panel WHERE sga_method IS NOT NULL GROUP BY cik HAVING count(DISTINCT sga_method) > 1)""")
+say("rows with negative sga_combined", "SELECT count(*) FROM panel WHERE sga_combined < 0")
+say("ga_only rows by first SIC digit", """
+    SELECT substr(sic, 1, 1), count(*) FROM panel WHERE sga_method = 'ga_only' GROUP BY 1 ORDER BY 2 DESC""")
+say("ga_only rows: share with R&D, share with revenue", """
+    SELECT round(avg((rd IS NOT NULL)::INT), 3), round(avg((revenue IS NOT NULL)::INT), 3)
+    FROM panel WHERE sga_method = 'ga_only'""")
+
 say("rows per calendar year", "SELECT cal_year, count(*) FROM panel GROUP BY 1 ORDER BY 1")
 
 with open(os.path.join(out_dir, "build-summary.txt"), "w") as f:
