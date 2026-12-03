@@ -16,14 +16,15 @@ from pathlib import Path
 
 SPECS = {
     "crsp-daily": (
-        "stkdlysecuritydata", ("crsp_a_stock", "crsp"),
+        ("dsf_v2", "wrds_dsfv2_query", "stkdlysecuritydata"),
+        ("crsp", "crsp_a_stock", "crspa"),
         "dlycaldt", ("permno", "permco", "dlycaldt", "dlyret", "dlyprc"),
         ("dlycap", "dlyvol", "ticker", "primaryexch", "conditionaltype",
          "tradingstatusflg", "securitytype", "securitysubtype", "sharetype",
          "usincflg", "issuertype", "dlydelflg", "securityenddt"), 2000,
     ),
     "compustat-quarterly": (
-        "fundq", ("comp_na_daily_all", "comp"),
+        ("fundq",), ("comp_na_daily_all", "comp"),
         "datadate", ("gvkey", "datadate", "fyearq", "fqtr", "indfmt", "datafmt",
                     "popsrc", "consol", "revtq", "atq"),
         ("tic", "rdq", "curcdq", "cogsq", "xsgaq", "xrdq", "oiadpq",
@@ -31,14 +32,14 @@ SPECS = {
          "prstkcy", "xinty"), 1990,
     ),
     "compustat-annual": (
-        "funda", ("comp_na_daily_all", "comp"),
+        ("funda",), ("comp_na_daily_all", "comp"),
         "datadate", ("gvkey", "datadate", "fyear", "indfmt", "datafmt",
                     "popsrc", "consol"),
         ("tic", "curcd", "emp", "revt", "xsga", "xrd", "capx", "oancf",
          "at", "che", "dlc", "dltt", "xint"), 1990,
     ),
     "ccm-links": (
-        "ccmxpf_lnkhist", ("crsp",), None,
+        ("ccmxpf_lnkhist",), ("crsp", "crsp_a_ccm"), None,
         ("gvkey", "lpermno", "lpermco", "linkdt", "linkenddt", "linktype", "linkprim"),
         (), None,
     ),
@@ -53,19 +54,34 @@ def quote(name):
     return '"' + name + '"'
 
 
-def resolve(db, table, schemas, required, optional):
+def resolve(db, tables, schemas, required, optional):
     meta = db.raw_sql(
-        """SELECT table_schema, column_name FROM information_schema.columns
-           WHERE table_name = %(table)s AND table_schema IN %(schemas)s""",
-        params={"table": table, "schemas": tuple(schemas)},
+        """SELECT table_schema, table_name, column_name
+           FROM information_schema.columns
+           WHERE table_name IN %(tables)s AND table_schema IN %(schemas)s""",
+        params={"tables": tuple(tables), "schemas": tuple(schemas)},
     )
-    for schema in schemas:
-        present = set(meta.loc[meta.table_schema == schema, "column_name"])
-        if set(required) <= present:
-            rel = quote(schema) + "." + quote(table)
-            cols = tuple(required) + tuple(x for x in optional if x in present)
-            return rel, cols, tuple(x for x in optional if x not in present)
-    raise RuntimeError(f"No accessible schema with all required fields for {table}")
+    catalog = {}
+    for schema, table, column in meta.itertuples(index=False, name=None):
+        catalog.setdefault((schema, table), set()).add(column)
+    diagnostics = []
+    for table in tables:
+        for schema in schemas:
+            present = catalog.get((schema, table))
+            if not present:
+                continue
+            missing = sorted(set(required) - present)
+            if not missing:
+                rel = quote(schema) + "." + quote(table)
+                cols = tuple(required) + tuple(x for x in optional if x in present)
+                return rel, cols, tuple(x for x in optional if x not in present)
+            diagnostics.append(f"{schema}.{table} lacks {', '.join(missing)}")
+    if not diagnostics:
+        diagnostics.append("none of the candidate tables are visible in the expected schemas")
+    raise RuntimeError(
+        f"Could not resolve {', '.join(tables)} in {', '.join(schemas)}: "
+        + "; ".join(diagnostics)
+    )
 
 
 def write_part(db, folder, name, sql, params, cols):
@@ -99,6 +115,7 @@ def run(db, *, full=False, products=("crsp-daily", "compustat-quarterly", "ccm-l
     for product in products:
         tbl, schemas, dt, req, opt, first = SPECS[product]
         rel, cols, omitted = resolve(db, tbl, schemas, req, opt)
+        print(f"{product}: using {rel}", flush=True)
         base = f"SELECT {', '.join(map(quote, cols))} FROM {rel}"
         where = []  # no equity survivorship filter and no automatic link selection
         if product.startswith("compustat-"):
